@@ -920,7 +920,7 @@
 
 - Scheduled run `46242696103`（head SHA `281554b1add995b164252215268fb5d7cc014df8`）attempt 1：Debian 12/13 success；Ubuntu 22.04、24.04、26.04 failure。
 - 失败日志显示 Ubuntu apt archive/security HTTP 端点连接超时（port 80），apt index 未更新，导致 ca-certificates、curl、gnupg、dirmngr、nginx、redis-server、systemd 等 package 无 candidate/无法定位，退出码 100。日志证据指向 runner/container 外部镜像/网络连接失败，未发现 FoodFlow 安装代码错误证据。
-- 已触发失败 jobs rerun（attempt 2）。本节写入时 run 状态 in_progress：Debian 12/13 success；Ubuntu 22.04、24.04、26.04 正在运行。**重试尚未完成，不能将失败解除或宣告兼容矩阵通过。**
+- 已触发失败 jobs rerun（attempt 2）。本日随后核实 run status completed/success：Debian 12/13 与 Ubuntu 22.04、24.04、26.04 全部 success。Ubuntu apt 网络超时在重试中恢复；目前没有证据指向 FoodFlow installer 代码缺陷。
 - 该失败不是 PR #46 head 的 CI failure；但属于 main scheduled compatibility audit 未解决项。若重试持续失败，将考虑独立 PR 改进 CI apt retry/HTTPS 可靠性，避免无证据更改安装业务路径。
 
 ### PR #46 前一 head 验证证据
@@ -946,7 +946,7 @@
 
 ### 下一批
 
-1. 等待 scheduled installer compatibility run `46242696103` attempt 2 完成，确认 Ubuntu 22.04/24.04/26.04 重试结果；若仍失败，读取完整 logs 后再决定是否修改测试网络/apt retry。
+1. scheduled installer compatibility run `46242696103` attempt 2 已全部通过；后续监控镜像网络偶发性，不因单次网络失败改动安装业务路径。
 2. 更新 PR #46 head 后重新核验 CI、CodeQL、dependency audit、MySQL/MariaDB matrix、installer matrix，所有 checks 完成成功且 mergeable 后才可合并。
 3. 启用/验证 main rulesets/branch protection。
 4. 扩展浏览器 E2E、跨租户对象攻击测试、支付 sandbox callback/退款/总账闭环。
