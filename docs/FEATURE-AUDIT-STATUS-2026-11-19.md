@@ -888,3 +888,67 @@
 4. 扩展 browser E2E、全站跨租户攻击测试、真实支付 sandbox、退款与总账闭环。
 5. 完成 Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入及真实设备验收。
 6. 静态候选逐项取证；未确认前不批量删除。
+
+
+## 21. 2026-11-30 每日审计与 PR #46 更新（08:40 Asia/Phnom Penh）
+
+### Main 与 PR / Issues
+
+- 本日直接读取 main branch API，最新 SHA 为 `281554b1add995b164252215268fb5d7cc014df8`；未发现并行 main commit。
+- Open PR search：仅 PR #46；repository-scoped open issues：0。
+- PR #46 当前仍为 Draft；本节更新将产生新 head，旧 head 检查不能作为新 head 的验证证据。
+- PR #46 仅为审计文档变更，未修改业务/支付规则、数据库 schema/migration、生产凭据或生产配置。
+
+### PR #45 merge SHA 的 post-merge checks — 已补充核实
+
+昨日记录中 post-merge runs 无法通过当时的查询方式读取；本日通过 Actions runs API 查询 head SHA 后已核实 main push runs 均完成成功：
+
+- CI push run `46210983178`：validate、MySQL 8.4、MariaDB 10.11/11.4/11.8/12.3 全部 success。
+- Daily Security and Quality Audit push run `46210983175`：Dependencies and regression suite、CodeQL static security analysis success。
+- Installer Compatibility push run `46210983161`：Debian 12/13、Ubuntu 22.04/24.04/26.04 全部 success。
+- 因此 PR #45 merge SHA `281554b1add995b164252215268fb5d7cc014df8` 的 post-merge CI、依赖/安全审计、数据库矩阵及安装兼容 checks 已完成成功；修正昨日“无法独立核实”的记录。
+
+### 最新 main 的 scheduled Daily Security and Quality Audit
+
+- Run `46243014355`（schedule，head SHA `281554b1add995b164252215268fb5d7cc014df8`）全部 success。
+- Dependencies and regression suite：834 tests、808 pass、0 fail、26 skipped。
+- npm audit 两次输出均为 `found 0 vulnerabilities`。
+- CodeQL：316/316 JavaScript files、11/11 HTML files 已扫描，job success；存在 cache reservation warning（cache race），非分析失败。
+- GitHub Dependabot 与 code-scanning alerts 独立列表未能通过当前连接读取，告警清单/数量未知；不得声称 GitHub alerts 全部清零。
+
+### Scheduled Installer Compatibility — 外部网络失败与重试
+
+- Scheduled run `46242696103`（head SHA `281554b1add995b164252215268fb5d7cc014df8`）attempt 1：Debian 12/13 success；Ubuntu 22.04、24.04、26.04 failure。
+- 失败日志显示 Ubuntu apt archive/security HTTP 端点连接超时（port 80），apt index 未更新，导致 ca-certificates、curl、gnupg、dirmngr、nginx、redis-server、systemd 等 package 无 candidate/无法定位，退出码 100。日志证据指向 runner/container 外部镜像/网络连接失败，未发现 FoodFlow 安装代码错误证据。
+- 已触发失败 jobs rerun（attempt 2）。本节写入时 run 状态 in_progress：Debian 12/13 success；Ubuntu 22.04、24.04、26.04 正在运行。**重试尚未完成，不能将失败解除或宣告兼容矩阵通过。**
+- 该失败不是 PR #46 head 的 CI failure；但属于 main scheduled compatibility audit 未解决项。若重试持续失败，将考虑独立 PR 改进 CI apt retry/HTTPS 可靠性，避免无证据更改安装业务路径。
+
+### PR #46 前一 head 验证证据
+
+- Head `a55741ee3a2df0709133d95f8c94df4348395f90` 的 CI run `46211050102`、Daily Security and Quality Audit run `46211050100`、Installer Compatibility run `46211050077` 均 completed/success。
+- CI：834 tests、808 pass、0 fail、26 skipped；MySQL 8.4 与 MariaDB 10.11/11.4/11.8/12.3 matrix 全部 success。
+- Dependencies and regression suite、CodeQL success；npm audit 输出 0 vulnerabilities。
+- Debian 12/13 与 Ubuntu 22.04/24.04/26.04 compatibility jobs 全部 success。
+- 本次新增 audit section 会更新 PR #46 head，以上只是旧 head 证据；新的 head 必须重新运行所有适用 checks。
+
+### 认证授权、租户、支付/财务与生产验收范围
+
+- 本日未发现或确认新的应用安全/支付业务漏洞；本日未运行全站人工渗透、浏览器 E2E 或真实支付验收。
+- 现有认证/门店 scope、订单 scope、财务对账对象授权、KHQR idempotency/QR generation guard、事务与审计 rollback、token redaction tests 属历史自动化证据；不等于本日全量代码审计或生产验收。
+- PayWay/Bakong/KHQR callback/verified-event processor、自动结算/退款/总账仍需 provider sandbox、凭据、账户映射及财务审批；本日未改变支付规则、未执行真实支付或退款。
+- 生产备份恢复/RPO/RTO、Telegram staging、多节点故障注入、APM/告警、浏览器完整旅程、现场设备与跨租户全站攻击测试仍未验收。未执行生产迁移或生产恢复演练。
+
+### Main branch protection / rulesets — 高优先级治理风险
+
+- 本日 main branch API 返回 `protected=false`、`protection.enabled=false`、required checks enforcement off。
+- Rulesets API 返回空列表 `[]`。
+- **main 未启用分支保护；高优先级治理风险未解除。** 管理员需配置 PR-only、required CI/security/database/installer checks、禁止 force-push/删除，并启用后重新读取验证。不得声称 main 已受保护。
+
+### 下一批
+
+1. 等待 scheduled installer compatibility run `46242696103` attempt 2 完成，确认 Ubuntu 22.04/24.04/26.04 重试结果；若仍失败，读取完整 logs 后再决定是否修改测试网络/apt retry。
+2. 更新 PR #46 head 后重新核验 CI、CodeQL、dependency audit、MySQL/MariaDB matrix、installer matrix，所有 checks 完成成功且 mergeable 后才可合并。
+3. 启用/验证 main rulesets/branch protection。
+4. 扩展浏览器 E2E、跨租户对象攻击测试、支付 sandbox callback/退款/总账闭环。
+5. 完成 Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入、APM 与设备验收。
+6. 读取 Dependabot/code-scanning alerts inventory；逐项取证静态候选，未经确认不批量删除。
