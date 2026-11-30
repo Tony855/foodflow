@@ -833,3 +833,122 @@
 - 以上数字来自今日 main push audit run `46092622799` 的已成功依赖/回归 job，已重新计算；未人工逐项核实候选，不据此批量删除。
 - CI/installer 测试容器日志出现非致命环境警告（Redis `vm.overcommit_memory`、容器 systemd 用户/组缺失、`update-alternatives` 未配置 my.cnf、`/etc/resolv.conf` busy）。相关 job 均 success；这些是测试容器环境警告，未确认是 FoodFlow 应用缺陷，生产服务器环境需另行验收。
 - 本补充会更新 PR #45 head；最新 head 的 CI、CodeQL、依赖审计、数据库矩阵和安装兼容测试需重新验证，PR #45 继续保持 Draft。
+
+
+## 20. 2026-11-29 每日审计、PR #45 合并及验证限制（08:23 Asia/Phnom Penh）
+
+### Main 与 PR 状态
+
+- PR #45 已在 2026-11-29 01:23:46 UTC squash merge；merge commit：`281554b1add995b164252215268fb5d7cc014df8`。PR #45 head `df3fc352831ae038c98f4696767917f9c4a22217`。
+- PR #45 的 diff 仅修改本文件 `docs/FEATURE-AUDIT-STATUS-2026-11-19.md`，新增 91 行；未修改业务/支付规则、数据库 schema/migration、生产凭据或生产配置。
+- 以 GitHub PR metadata 确认 #45 closed/merged，merge SHA 与上述一致；本次查询未发现其他开放 PR，repository-scoped open issue search 返回 0。
+- Main 最新可核实 commit 为 PR #45 merge SHA `281554b1add995b164252215268fb5d7cc014df8`。本次 connector 无法独立读取 main branch ref 的 SHA，因此以 merged PR commit 作为当前 main 记录；若后续发生并行提交需重新核对。
+
+### PR #45 最新 head 的合并前检查证据
+
+- PR head `df3fc352831ae038c98f4696767917f9c4a22217`：PR state open、mergeable=true、Draft 转 Ready 后 head 未改变，随后 squash merge。
+- CI run `46092849014`：validate、MySQL 8.4、MariaDB 10.11/11.4/11.8/12.3 jobs 全部 success。
+- Validate：831? 本次读取到的 PR #45 job summary未直接重新取 test count；上一日 #44 main audit基线为 834 tests/808 pass/0 fail/26 skipped。PR #45 run job 已 success，但本次未重新读取完整 test summary，不重复断言数字。
+- Daily Security and Quality Audit run `46092849089`：Dependencies and regression suite 与 CodeQL static security analysis jobs 全部 success。
+- Installer Compatibility run `46092849115`：Debian 12/13、Ubuntu 22.04/24.04/26.04 全部 success。
+- PR #45 combined status API 返回空 statuses；独立 Actions run 查询确认以上三 workflow 均 completed/success。检查只覆盖 PR head，不等于合并后 push checks。
+
+### 合并后验证
+
+- Merge commit `281554b1add995b164252215268fb5d7cc014df8` 已通过 GitHub PR/commit metadata 核验。
+- 当前 GitHub connector workflow-run 查询仅返回 PR-triggered runs，merge SHA 查询未返回 push/schedule workflow runs；combined-status 查询亦未提供 status checks。尝试使用公开 web 搜索 run SHA未取得结果，公开 API branch endpoint亦不可由 web 工具读取。
+- **因此 main 同 SHA post-merge CI、CodeQL、每日依赖审计和安装矩阵状态本日无法独立核实；不得声称 post-merge checks 已成功。** 需在 Actions 页面直接核对该 merge commit 的 push runs。
+
+### 依赖、安全与代码审计范围
+
+- PR #45 merge 前的 Daily Security and Quality Audit、CodeQL 与依赖/回归 jobs 成功；本次未重新读取 npm audit 原始日志与 GitHub Dependabot/code-scanning alert inventory，告警数量未知。
+- 本次重新读取 `.github/workflows/ci.yml`、`.github/workflows/daily-security-audit.yml`、`.github/workflows/installer-compat.yml`，确认 CI push/PR triggers、daily audit schedule/CodeQL、五种 Debian/Ubuntu installer matrix 与 job permission 定义存在；本次未执行这些 workflows 本地测试。
+- 重新读取 `tests/auth-store-scope.test.js` 与 `tests/financial-reconciliation-object-authorization.test.js` 的部分内容，确认已有 cashier store/merchant scope 与财务 reconciliation item 跨租户拒绝测试。未运行这些测试；仅为静态读取证据，不代表本日完整认证/租户/财务代码审计。
+- Dependabot/code-scanning alert inventory 无法独立读取，告警数未知；不能据此报告 alert 清零。
+- 静态候选（i18n、CSS、window exports）本日未重新计算或逐项人工核实，沿用上日记录仅作历史参考，不据此删除。
+
+### 功能与生产验收阻塞
+
+- 核心扫码点餐、桌台/服务员、KDS、收银/退款、租户隔离、财务对账/月结仍有历史自动化证据；本日没有真实浏览器 E2E、跨租户完整渗透或现场设备验收证据。
+- PayWay/Bakong/KHQR callback/verified-event processor、自动结算/退款/总账仍需 provider sandbox、凭据、账户映射与财务审批；本日未执行真实支付或退款。
+- 生产备份恢复/RPO/RTO、多节点故障注入、Telegram staging、APM/告警与设备验收仍未完成；本日未执行生产迁移或恢复演练。
+- 不报告虚构的功能完成百分比。
+
+### Main branch protection / rulesets — 高优先级治理风险
+
+- 最新直接可核实的 branch protection/rulesets 读数来自 2026-11-28：`protected=false`、`protection.enabled=false`、required checks enforcement off、rulesets API `[]`。
+- 本日 connector 未提供 branch protection/ruleset 查询动作，无法重新读取验证状态是否变化。
+- **高优先级风险仍未解除/本日无法验证：不得声称 main 已受保护。** 管理员需配置 PR-only、required CI/security/database/installer checks、禁止 force-push 与删除，并在启用后重新读取验证。
+
+### 下一批
+
+1. 通过 GitHub Actions 页面核验 merge SHA `281554b1add995b164252215268fb5d7cc014df8` 的 main push CI、Daily Security/Quality/CodeQL 与 installer matrix；失败则修复并通过独立 PR。
+2. 读取 Dependabot/code-scanning alerts inventory 与最新 npm audit 日志，明确数量和处理状态。
+3. 启用/验证 main rulesets 与 required checks。
+4. 扩展 browser E2E、全站跨租户攻击测试、真实支付 sandbox、退款与总账闭环。
+5. 完成 Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入及真实设备验收。
+6. 静态候选逐项取证；未确认前不批量删除。
+
+
+## 21. 2026-11-30 每日审计与 PR #46 更新（08:40 Asia/Phnom Penh）
+
+### Main 与 PR / Issues
+
+- 本日直接读取 main branch API，最新 SHA 为 `281554b1add995b164252215268fb5d7cc014df8`；未发现并行 main commit。
+- Open PR search：仅 PR #46；repository-scoped open issues：0。
+- PR #46 当前仍为 Draft；本节更新将产生新 head，旧 head 检查不能作为新 head 的验证证据。
+- PR #46 仅为审计文档变更，未修改业务/支付规则、数据库 schema/migration、生产凭据或生产配置。
+
+### PR #45 merge SHA 的 post-merge checks — 已补充核实
+
+昨日记录中 post-merge runs 无法通过当时的查询方式读取；本日通过 Actions runs API 查询 head SHA 后已核实 main push runs 均完成成功：
+
+- CI push run `46210983178`：validate、MySQL 8.4、MariaDB 10.11/11.4/11.8/12.3 全部 success。
+- Daily Security and Quality Audit push run `46210983175`：Dependencies and regression suite、CodeQL static security analysis success。
+- Installer Compatibility push run `46210983161`：Debian 12/13、Ubuntu 22.04/24.04/26.04 全部 success。
+- 因此 PR #45 merge SHA `281554b1add995b164252215268fb5d7cc014df8` 的 post-merge CI、依赖/安全审计、数据库矩阵及安装兼容 checks 已完成成功；修正昨日“无法独立核实”的记录。
+
+### 最新 main 的 scheduled Daily Security and Quality Audit
+
+- Run `46243014355`（schedule，head SHA `281554b1add995b164252215268fb5d7cc014df8`）全部 success。
+- Dependencies and regression suite：834 tests、808 pass、0 fail、26 skipped。
+- npm audit 两次输出均为 `found 0 vulnerabilities`。
+- CodeQL：316/316 JavaScript files、11/11 HTML files 已扫描，job success；存在 cache reservation warning（cache race），非分析失败。
+- GitHub Dependabot 与 code-scanning alerts 独立列表未能通过当前连接读取，告警清单/数量未知；不得声称 GitHub alerts 全部清零。
+
+### Scheduled Installer Compatibility — 外部网络失败与重试
+
+- Scheduled run `46242696103`（head SHA `281554b1add995b164252215268fb5d7cc014df8`）attempt 1：Debian 12/13 success；Ubuntu 22.04、24.04、26.04 failure。
+- 失败日志显示 Ubuntu apt archive/security HTTP 端点连接超时（port 80），apt index 未更新，导致 ca-certificates、curl、gnupg、dirmngr、nginx、redis-server、systemd 等 package 无 candidate/无法定位，退出码 100。日志证据指向 runner/container 外部镜像/网络连接失败，未发现 FoodFlow 安装代码错误证据。
+- 已触发失败 jobs rerun（attempt 2）。本日随后核实 run status completed/success：Debian 12/13 与 Ubuntu 22.04、24.04、26.04 全部 success。Ubuntu apt 网络超时在重试中恢复；目前没有证据指向 FoodFlow installer 代码缺陷。
+- 该失败不是 PR #46 head 的 CI failure；但属于 main scheduled compatibility audit 未解决项。若重试持续失败，将考虑独立 PR 改进 CI apt retry/HTTPS 可靠性，避免无证据更改安装业务路径。
+
+### PR #46 前一 head 验证证据
+
+- Head `a55741ee3a2df0709133d95f8c94df4348395f90` 的 CI run `46211050102`、Daily Security and Quality Audit run `46211050100`、Installer Compatibility run `46211050077` 均 completed/success。
+- CI：834 tests、808 pass、0 fail、26 skipped；MySQL 8.4 与 MariaDB 10.11/11.4/11.8/12.3 matrix 全部 success。
+- Dependencies and regression suite、CodeQL success；npm audit 输出 0 vulnerabilities。
+- Debian 12/13 与 Ubuntu 22.04/24.04/26.04 compatibility jobs 全部 success。
+- 本次新增 audit section 会更新 PR #46 head，以上只是旧 head 证据；新的 head 必须重新运行所有适用 checks。
+
+### 认证授权、租户、支付/财务与生产验收范围
+
+- 本日未发现或确认新的应用安全/支付业务漏洞；本日未运行全站人工渗透、浏览器 E2E 或真实支付验收。
+- 现有认证/门店 scope、订单 scope、财务对账对象授权、KHQR idempotency/QR generation guard、事务与审计 rollback、token redaction tests 属历史自动化证据；不等于本日全量代码审计或生产验收。
+- PayWay/Bakong/KHQR callback/verified-event processor、自动结算/退款/总账仍需 provider sandbox、凭据、账户映射及财务审批；本日未改变支付规则、未执行真实支付或退款。
+- 生产备份恢复/RPO/RTO、Telegram staging、多节点故障注入、APM/告警、浏览器完整旅程、现场设备与跨租户全站攻击测试仍未验收。未执行生产迁移或生产恢复演练。
+
+### Main branch protection / rulesets — 高优先级治理风险
+
+- 本日 main branch API 返回 `protected=false`、`protection.enabled=false`、required checks enforcement off。
+- Rulesets API 返回空列表 `[]`。
+- **main 未启用分支保护；高优先级治理风险未解除。** 管理员需配置 PR-only、required CI/security/database/installer checks、禁止 force-push/删除，并启用后重新读取验证。不得声称 main 已受保护。
+
+### 下一批
+
+1. scheduled installer compatibility run `46242696103` attempt 2 已全部通过；后续监控镜像网络偶发性，不因单次网络失败改动安装业务路径。
+2. 更新 PR #46 head 后重新核验 CI、CodeQL、dependency audit、MySQL/MariaDB matrix、installer matrix，所有 checks 完成成功且 mergeable 后才可合并。
+3. 启用/验证 main rulesets/branch protection。
+4. 扩展浏览器 E2E、跨租户对象攻击测试、支付 sandbox callback/退款/总账闭环。
+5. 完成 Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入、APM 与设备验收。
+6. 读取 Dependabot/code-scanning alerts inventory；逐项取证静态候选，未经确认不批量删除。
