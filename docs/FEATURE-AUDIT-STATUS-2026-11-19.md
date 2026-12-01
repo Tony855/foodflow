@@ -1010,3 +1010,17 @@
 4. 管理员启用并验证 main branch protection/rulesets。
 5. 扩展跨租户完整 browser E2E、支付 sandbox callback/退款/总账闭环、Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入与现场设备验收。
 6. 获取 GitHub Dependabot/code-scanning alert inventory；对静态 i18n/CSS/window export candidates 逐项取证，不未经确认批量删除。
+
+
+#### 22.1 PR #47 post-merge verification completed; PR #49 merged (01:20 UTC)
+
+- PR #47 merge SHA `2bfc00f7d5245db3e08524c104953774cce51c19` post-merge runs completed successfully:
+  - CI `46552083567`: validate 834 tests / 808 pass / 0 fail / 26 skipped; MySQL 8.4 and MariaDB 10.11/11.4/11.8/12.3 matrix all success.
+  - Daily Security and Quality Audit `46552083518`: dependency/regression suite and CodeQL success; npm audit 0 vulnerabilities; CodeQL scanned 316/316 JS and 11/11 HTML files.
+  - Installer Compatibility `46552083463`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
+- PR #49 Redis 6.3.1 → 6.4.0 was reviewed, pre-merge CI/security/installer matrix passed, and squash merged at `2026-12-01T01:19:17Z`; merge SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f`. This is the current main SHA at the time of this supplemental update.
+- PR #49 post-merge runs for main SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f` remain pending:
+  - CI run `46552389857`: validate and MySQL success; MariaDB 10.11 and 11.4 success; MariaDB 11.8 and 12.3 finance/backup-restore jobs still in progress.
+  - Daily Security and Quality Audit run `46552389921`: dependencies/regression success; CodeQL success.
+  - Installer Compatibility run `46552389956`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
+- PR #49 post-merge CI is not yet fully complete; do not merge PR #48 while the remaining database matrix jobs are running.
