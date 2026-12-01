@@ -1018,7 +1018,7 @@
   - CI `46552083567`: validate 834 tests / 808 pass / 0 fail / 26 skipped; MySQL 8.4 and MariaDB 10.11/11.4/11.8/12.3 matrix all success.
   - Daily Security and Quality Audit `46552083518`: dependency/regression suite and CodeQL success; npm audit 0 vulnerabilities; CodeQL scanned 316/316 JS and 11/11 HTML files.
   - Installer Compatibility `46552083463`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
-- PR #49 Redis 6.3.1 → 6.4.0 was reviewed, pre-merge CI/security/installer matrix passed, and squash merged at `2026-12-01T01:19:17Z`; merge SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f`. This is the current main SHA at the time of this supplemental update.
+- PR #49 Redis 6.3.1 → 6.4.0 was reviewed, pre-merge CI/security/installer matrix passed, and squash merged at `2026-12-01T01:19:14Z`; merge SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f`. This is the current main SHA at the time of this supplemental update.
 - PR #49 post-merge runs for main SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f` remain pending:
   - CI run `46552389857`: validate and MySQL success; MariaDB 10.11 and 11.4 success; MariaDB 11.8 and 12.3 finance/backup-restore jobs still in progress.
   - Daily Security and Quality Audit run `46552389921`: dependencies/regression success; CodeQL success.
@@ -1033,9 +1033,15 @@
   - Daily Security and Quality Audit `46552389921`: dependency/regression and CodeQL success; npm audit 0 vulnerabilities.
   - Installer Compatibility `46552389956`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
 - PR #48 Jimp 1.6.1 → 2.2.0 was rechecked for latest head `c463dc5eaf097f192cfc84bf6443bdc52870ef1a`, mergeable=true, non-Draft. Pre-merge CI `46374226884`, Security/CodeQL `46374227048`, Installer `46374226971` all success; 834 tests / 808 pass / 0 fail / 26 skipped, npm audit 0 vulnerabilities; image-smoke QR decode and image-compression tests passed. The package update only changed package.json/package-lock.json.
-- PR #48 squash merge completed at `2026-12-01T01:21:57Z`; merge commit/current main SHA `fac8ce904a514790aa308bcff29272890adcaded`.
+- PR #48 squash merge completed at `2026-12-01T01:21:42Z`; merge commit/current main SHA `fac8ce904a514790aa308bcff29272890adcaded`.
 - PR #48 post-merge runs are now queued/in progress and not yet complete:
   - CI run `46552719105`
   - Daily Security and Quality Audit / CodeQL run `46552719173`
   - Installer Compatibility run `46552719170`
 - No further dependency PRs are open. Current open PR is this audit document PR #50 (Draft); open issues remain 0.
+
+
+#### 22.3 Merge timestamp corrections and current post-merge status
+
+- PR #49 merged at `2026-12-01T01:19:14Z`; PR #48 merged at `2026-12-01T01:21:42Z` (verified from merged PR metadata).
+- Current main SHA `fac8ce904a514790aa308bcff29272890adcaded`; post-merge CI `46552719105`, Daily Security/Quality/CodeQL `46552719173`, Installer Compatibility `46552719170` are still in progress as of this supplemental update. CI validate, database matrix, security and installer jobs must all finish successfully before PR #50 can be made Ready or merged.
