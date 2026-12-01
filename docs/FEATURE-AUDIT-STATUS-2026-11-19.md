@@ -952,3 +952,96 @@
 4. 扩展浏览器 E2E、跨租户对象攻击测试、支付 sandbox callback/退款/总账闭环。
 5. 完成 Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入、APM 与设备验收。
 6. 读取 Dependabot/code-scanning alerts inventory；逐项取证静态候选，未经确认不批量删除。
+
+
+## 22. 2026-12-01 每日审计与依赖更新（01:17 UTC）
+
+### Main、合并记录与当前检查状态
+
+- 当前 main SHA：`2bfc00f7d5245db3e08524c104953774cce51c19`；该 commit 为 PR #47（Terser 5.51.2 → 5.51.4）squash merge。
+- PR #47 merge commit：`2bfc00f7d5245db3e08524c104953774cce51c19`，合并时间 `2026-12-01T01:16:54Z`；未直接推送 main。
+- PR #47 merge 后的 main push checks 当前仍在运行，尚不得宣告成功：
+  - CI run `46552083567`
+  - Daily Security and Quality Audit / CodeQL run `46552083518`
+  - Installer Compatibility run `46552083463`
+- main 当前 open issues：0。待审 Dependabot PR：#48 Jimp 2.2.0、#49 Redis 6.4.0；本次检查时两者均开放且 mergeable，尚未合并。
+
+### PR #47 — Terser 5.51.2 → 5.51.4（已合并）
+
+- PR head：`0145af7091782df9e1cc63da07e8fed5fd4d8379`；diff 仅 package.json / package-lock.json，dev dependency patch update，未改变业务、支付、数据库迁移或生产配置。
+- PR 合并前 CI run `46374203712`、Daily Security and Quality Audit run `46374203707`、Installer Compatibility run `46374203710` 全部 completed/success。
+- CI：834 tests、808 pass、0 fail、26 skipped；26 项是通用 validate 未配置 MYSQL_INTEGRATION_URL 的数据库测试，独立数据库矩阵另行运行。npm audit `found 0 vulnerabilities`。
+- MySQL 8.4、MariaDB 10.11/11.4/11.8/12.3 集成矩阵、CodeQL/Dependencies regression、Debian 12/13 与 Ubuntu 22.04/24.04/26.04 安装兼容矩阵均成功。
+- Terser 5.51.3 changelog 包含 sourceMap.content 来源代码泄漏修复；5.51.4 亦移除误带 source maps。此次锁定更新是低风险 dev dependency patch。
+- Merge 后 main push checks 正在运行；完成状态将在下一次补充更新中确认。
+
+### PR #48 — Jimp 1.6.1 → 2.2.0（待合并）
+
+- PR head：`c463dc5eaf097f192cfc84bf6443bdc52870ef1a`，diff 仅 package.json / package-lock.json；这是 major-version upgrade，尚未合并。
+- PR checks：CI run `46374226884`、Daily Security and Quality Audit run `46374227048`、Installer Compatibility run `46374226971` 全部 completed/success。834 tests、808 pass、0 fail、26 skipped；npm audit 0 vulnerabilities，CodeQL success，MySQL/MariaDB 矩阵及五种安装环境全部成功。
+- 静态兼容检查：FoodFlow 当前 Node engine `>=26 <27`，满足 Jimp 2 的 Node >=22 要求；读取 `image-compress.js` 与 `qr-image.js`，现有代码使用 `Jimp.read`、`resize({w|h})`、`getBuffer` 与 bitmap 数据。Jimp 2 migration guide 保持大部分 v1 API。
+- Regression run 已通过 `tests/image-smoke.test.js` 中生成二维码解码及图片压缩/缩小/原子写入/重新读取测试；仍应视为 major update，合并前重新核对最新 head、mergeable 与 checks。
+- 本次未修改图像处理代码；未执行生产上传/二维码扫描验收。
+
+### PR #49 — Redis 6.3.1 → 6.4.0（待合并）
+
+- PR head：`f0ecc0c1625f102dc50eb18818317ed4f7dbf03b`，diff 仅 package.json / package-lock.json；未改变业务规则或生产配置。
+- PR checks：CI run `46374258408`、Daily Security and Quality Audit run `46374258400`、Installer Compatibility run `46374258417` 全部 completed/success。834 tests、808 pass、0 fail、26 skipped；npm audit 0 vulnerabilities，CodeQL success，MySQL/MariaDB matrix 与五种安装环境全部成功。
+- Redis 6.4.0 更新仍需合并前重新读取最新 head、mergeability 和 checks；本次尚未合并。
+
+### 安全、认证授权、租户、支付/财务、迁移及生产验收
+
+- 本日 PR checks 的 npm audit 均显示 0 vulnerabilities；CodeQL jobs 成功。但 GitHub Dependabot 与 code-scanning alerts 独立清单仍无法由当前 connector 权限读取，告警库存/数量未知，不得报告 GitHub alerts 清零。
+- 认证、店铺/租户 scope、订单对象授权、财务 reconciliation 对象权限、KHQR/PayWay 状态保护、token redaction 与 rollback 等仍有历史自动化测试证据；本日未运行全站人工渗透、完整 browser E2E 或生产支付验收。
+- 本日没有确认新的应用安全、租户隔离或财务一致性漏洞；该结论仅限本日已检视的 dependency PR diff、CI 与有限静态阅读，不代表全面审计结论。
+- PayWay/Bakong/KHQR provider callback、verified-event processor、自动 settlement/refund/ledger、真实 sandbox/凭据、Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入、APM/告警、打印/现场设备及跨租户完整 E2E 仍为生产验收阻塞。
+- 本日未执行生产迁移、生产支付/退款、生产备份恢复或破坏性变更；未修改业务/支付规则。
+
+### Main branch protection / rulesets — 高优先级治理风险
+
+- Main branch API 当前返回 `protected=false`、`protection.enabled=false`、required checks enforcement off；rulesets API 返回空列表 `[]`。
+- **高优先级治理风险仍未解除：main 无服务器端 branch protection/rulesets。** 管理员应配置 PR-only、required CI/security/database/installer checks、禁止 force-push/删除，并启用后重新读取验证。不得声称 main 已受保护。
+
+### 下一批优先事项
+
+1. 完成并核验 main SHA `2bfc00f7d5245db3e08524c104953774cce51c19` 的 post-merge CI、security/CodeQL、installer checks；失败则读取日志修复。
+2. 在 post-merge checks 成功后，按顺序审查/合并 PR #49 Redis 与 PR #48 Jimp；每次 merge 后重新核验 main SHA、push CI/security/installer checks。
+3. 更新本审计 PR 记录上述 post-merge runs 与 dependency merge evidence；新 head checks 全部成功后才可 squash merge。
+4. 管理员启用并验证 main branch protection/rulesets。
+5. 扩展跨租户完整 browser E2E、支付 sandbox callback/退款/总账闭环、Telegram staging、生产备份恢复/RPO/RTO、多节点故障注入与现场设备验收。
+6. 获取 GitHub Dependabot/code-scanning alert inventory；对静态 i18n/CSS/window export candidates 逐项取证，不未经确认批量删除。
+
+
+#### 22.1 PR #47 post-merge verification completed; PR #49 merged (01:20 UTC)
+
+- PR #47 merge SHA `2bfc00f7d5245db3e08524c104953774cce51c19` post-merge runs completed successfully:
+  - CI `46552083567`: validate 834 tests / 808 pass / 0 fail / 26 skipped; MySQL 8.4 and MariaDB 10.11/11.4/11.8/12.3 matrix all success.
+  - Daily Security and Quality Audit `46552083518`: dependency/regression suite and CodeQL success; npm audit 0 vulnerabilities; CodeQL scanned 316/316 JS and 11/11 HTML files.
+  - Installer Compatibility `46552083463`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
+- PR #49 Redis 6.3.1 → 6.4.0 was reviewed, pre-merge CI/security/installer matrix passed, and squash merged at `2026-12-01T01:19:14Z`; merge SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f`. This is the current main SHA at the time of this supplemental update.
+- PR #49 post-merge runs for main SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f` remain pending:
+  - CI run `46552389857`: validate and MySQL success; MariaDB 10.11 and 11.4 success; MariaDB 11.8 and 12.3 finance/backup-restore jobs still in progress.
+  - Daily Security and Quality Audit run `46552389921`: dependencies/regression success; CodeQL success.
+  - Installer Compatibility run `46552389956`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
+- PR #49 post-merge CI is not yet fully complete; do not merge PR #48 while the remaining database matrix jobs are running.
+
+
+#### 22.2 PR #49 post-merge checks completed; PR #48 Jimp 2.2.0 merged (01:22 UTC)
+
+- PR #49 merge SHA `6010616c93a731ab368d55a5bf6f9f27812d6c7f` post-merge runs completed successfully:
+  - CI `46552389857`: validate 834 tests / 808 pass / 0 fail / 26 skipped; MySQL 8.4 and MariaDB 10.11/11.4/11.8/12.3 all success.
+  - Daily Security and Quality Audit `46552389921`: dependency/regression and CodeQL success; npm audit 0 vulnerabilities.
+  - Installer Compatibility `46552389956`: Debian 12/13 and Ubuntu 22.04/24.04/26.04 all success.
+- PR #48 Jimp 1.6.1 → 2.2.0 was rechecked for latest head `c463dc5eaf097f192cfc84bf6443bdc52870ef1a`, mergeable=true, non-Draft. Pre-merge CI `46374226884`, Security/CodeQL `46374227048`, Installer `46374226971` all success; 834 tests / 808 pass / 0 fail / 26 skipped, npm audit 0 vulnerabilities; image-smoke QR decode and image-compression tests passed. The package update only changed package.json/package-lock.json.
+- PR #48 squash merge completed at `2026-12-01T01:21:42Z`; merge commit/current main SHA `fac8ce904a514790aa308bcff29272890adcaded`.
+- PR #48 post-merge runs are now queued/in progress and not yet complete:
+  - CI run `46552719105`
+  - Daily Security and Quality Audit / CodeQL run `46552719173`
+  - Installer Compatibility run `46552719170`
+- No further dependency PRs are open. Current open PR is this audit document PR #50 (Draft); open issues remain 0.
+
+
+#### 22.3 Merge timestamp corrections and current post-merge status
+
+- PR #49 merged at `2026-12-01T01:19:14Z`; PR #48 merged at `2026-12-01T01:21:42Z` (verified from merged PR metadata).
+- Current main SHA `fac8ce904a514790aa308bcff29272890adcaded`; post-merge CI `46552719105`, Daily Security/Quality/CodeQL `46552719173`, Installer Compatibility `46552719170` are still in progress as of this supplemental update. CI validate, database matrix, security and installer jobs must all finish successfully before PR #50 can be made Ready or merged.
